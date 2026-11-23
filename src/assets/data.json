@@ -1,4 +1,3 @@
-
 {
   "name": "🌟 Flowers 🚀",
   "avatar-url": "https://avatars.githubusercontent.com/u/118225501?v=4",
@@ -247,26 +246,8 @@
       "disclaimer": "Collaborative project. Public technical details are subject to project authorization."
     },
     {
-      "name": "J.A.R.V.I.S.",
-      "content": "A modular, local-first AI assistant designed as a persistent local service. Built around Ollama, automatic tool discovery, an event-driven architecture, and a plugin-first philosophy.",
-      "category": "Local AI & Software Architecture",
-      "featured": true,
-      "status": "Alpha / Active development",
-      "role": "Creator and developer",
-      "link": "https://github.com/CharlesWiiFlowers/JARVIS",
-      "links": {
-        "repository": "https://github.com/CharlesWiiFlowers/JARVIS"
-      },
-      "technologies": [
-        "Python",
-        "Ollama",
-        "Event-Driven Architecture",
-        "Function Calling"
-      ],
-      "license": "GPL-3.0"
-    },
-    {
       "name": "MikuPet",
+      "featured": true,
       "content": "A virtual desktop companion inspired by Shimeji and Hatsune Miku, combining desktop interaction, Python development, and a playful visual identity.",
       "category": "Desktop Application",
       "status": "Personal project",
@@ -281,6 +262,48 @@
         "Python/devicon-python-plain colored",
         "GitHub/devicon-github-original colored"
       ]
+    },
+    {
+      "name": "CygnusX",
+      "content": "An interactive astronomical data exploration platform developed during the NASA Space Apps Challenge 2026. Using NASA SPHEREx infrared observations, CygnusX enables users to explore astronomical data through time-based visualizations and interactive tools. Developed collaboratively in a 24-hour hackathon, the project brought together independently developed prototypes into a unified web application.",
+      "category": "Space Science & Data Visualization",
+      "featured": false,
+      "status": "Hackathon prototype",
+      "role": "Project Manager",
+      "image": "/projects/cygnusx.png",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Python",
+        "FastAPI",
+        "Astropy",
+        "Node.js",
+        "MySQL",
+        "Docker",
+        "NASA SPHEREx Data"
+      ],
+      "links": {
+        "repository": "https://github.com/CharlesWiiFlowers/Xtremis"
+      }
+    },
+    {
+      "name": "J.A.R.V.I.S.",
+      "content": "A modular, local-first AI assistant designed as a persistent local service. Built around Ollama, automatic tool discovery, an event-driven architecture, and a plugin-first philosophy.",
+      "category": "Local AI & Software Architecture",
+      "featured": false,
+      "status": "Alpha / Active development",
+      "role": "Creator and developer",
+      "link": "https://github.com/CharlesWiiFlowers/JARVIS",
+      "links": {
+        "repository": "https://github.com/CharlesWiiFlowers/JARVIS"
+      },
+      "technologies": [
+        "Python",
+        "Ollama",
+        "Event-Driven Architecture",
+        "Function Calling"
+      ],
+      "license": "GPL-3.0"
     }
   ]
 }
