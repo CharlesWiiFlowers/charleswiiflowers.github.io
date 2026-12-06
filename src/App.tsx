@@ -83,8 +83,8 @@ export default function App() {
   const { preference, resolved, setPreference } = useTheme();
   const { enabled: particlesEnabled, toggle: toggleParticles } = useParticles();
 
-  const particleColor = resolved === "light" ? "#6d5bd0" : "#cfc6ff";
-  const linkColor = resolved === "light" ? "#a89bd8" : "#8f83d8";
+  const particleColor = resolved === "light" ? "#8fb3d1" : "#ffffff";
+  const linkColor = resolved === "light" ? "#c9d8e6" : "#cfe3f2";
 
   return (
     <div className="app-shell">

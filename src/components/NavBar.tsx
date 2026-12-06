@@ -59,9 +59,9 @@ function NavBar({ theme, onThemeChange, particlesEnabled, onToggleParticles }: N
             className="particles-toggle"
             onClick={onToggleParticles}
             aria-pressed={particlesEnabled}
-            title={particlesEnabled ? "Turn off the starfield background" : "Turn on the starfield background"}
+            title={particlesEnabled ? "Turn off the snowfall" : "Turn on the snowfall"}
           >
-            {particlesEnabled ? "★ Stars on" : "☆ Stars off"}
+            {particlesEnabled ? "❄ Snow on" : "❄ Snow off"}
           </button>
         </div>
       </nav>

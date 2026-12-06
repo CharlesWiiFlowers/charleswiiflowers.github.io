@@ -43,7 +43,7 @@
 html[data-theme="dark"] .social-icon[src$=".svg"],
 html[data-theme="dark"] .social-icon[src*="x_logo"],
 html[data-theme="dark"] .social-icon[src*="github-mark"] {
-  background: #f2eefc;
+  background: #f7f2e8;
   border-radius: 8px;
   padding: 3px;
 }
