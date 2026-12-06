@@ -10,3 +10,8 @@
 .particles-bg canvas {
     pointer-events: none !important;
 }
+
+.particles-bg > div {
+    width: 100%;
+    height: 100%;
+}
