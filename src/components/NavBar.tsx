@@ -1,20 +1,31 @@
 import "./NavBar.css";
 import type { ThemePreference } from "../hooks/useTheme";
+import { siteConfig, themeFamilies, THEME_MODES, type ThemeMode } from "../data/siteConfig";
 
 interface NavBarProps {
   theme: ThemePreference;
+  family: string;
   onThemeChange: (next: ThemePreference) => void;
   particlesEnabled: boolean;
   onToggleParticles: () => void;
 }
 
-const THEME_LABELS: Record<ThemePreference, string> = {
+const MODE_LABELS: Record<ThemeMode, string> = {
   system: "System",
   light: "Light",
   dark: "Dark",
 };
 
-function NavBar({ theme, onThemeChange, particlesEnabled, onToggleParticles }: NavBarProps) {
+function themeLabel(value: string): string {
+  const dash = value.lastIndexOf("-");
+  const family = siteConfig.families[value.slice(0, dash)]?.label ?? "";
+  const mode = MODE_LABELS[value.slice(dash + 1) as ThemeMode] ?? "";
+  return `${family} ${mode}`.trim();
+}
+
+function NavBar({ theme, family, onThemeChange, particlesEnabled, onToggleParticles }: NavBarProps) {
+  const particles = siteConfig.families[family]?.particles;
+  const particlesLabel = particles?.label ?? "Particles";
   return (
     <header className="navbar-wrap">
       <nav className="navbar" aria-label="Primary">
@@ -47,21 +58,29 @@ function NavBar({ theme, onThemeChange, particlesEnabled, onToggleParticles }: N
             id="theme"
             className="select-theme"
             value={theme}
-            onChange={(e) => onThemeChange(e.target.value as ThemePreference)}
-            aria-label={`Appearance, currently ${THEME_LABELS[theme]}`}
+            onChange={(e) => onThemeChange(e.target.value)}
+            aria-label={`Appearance, currently ${themeLabel(theme)}`}
           >
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
+            {themeFamilies.map((id) => (
+              <optgroup key={id} label={siteConfig.families[id].label}>
+                {THEME_MODES.map((mode) => (
+                  <option key={mode} value={`${id}-${mode}`}>
+                    {themeLabel(`${id}-${mode}`)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
           <button
             type="button"
             className="particles-toggle"
             onClick={onToggleParticles}
             aria-pressed={particlesEnabled}
-            title={particlesEnabled ? "Turn off the snowfall" : "Turn on the snowfall"}
+            title={`Turn ${particlesEnabled ? "off" : "on"} the ${particlesLabel.toLowerCase()}`}
           >
-            {particlesEnabled ? "❄ Snow on" : "❄ Snow off"}
+            {particlesEnabled
+              ? `${particles?.icon.on ?? ""} ${particlesLabel} on`
+              : `${particles?.icon.off ?? ""} ${particlesLabel} off`}
           </button>
         </div>
       </nav>

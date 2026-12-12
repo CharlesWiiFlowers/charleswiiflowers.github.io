@@ -1,0 +1,39 @@
+{
+  "theme": {
+    "default": "christmas-system",
+    "families": ["original", "christmas"]
+  },
+  "families": {
+    "original": {
+      "label": "Original",
+      "themeColor": { "dark": "#140f2e", "light": "#faf5ea" },
+      "particles": {
+        "style": "stars",
+        "label": "Stars",
+        "icon": { "on": "★", "off": "☆" },
+        "colors": {
+          "dark": { "particle": "#cfc6ff", "link": "#8f83d8" },
+          "light": { "particle": "#6d5bd0", "link": "#a89bd8" }
+        }
+      },
+      "ambientObjects": ["taco"]
+    },
+    "christmas": {
+      "label": "Christmas",
+      "themeColor": { "dark": "#0f1f17", "light": "#fbf8f3" },
+      "particles": {
+        "style": "snow",
+        "label": "Snow",
+        "icon": { "on": "❄", "off": "❄" },
+        "colors": {
+          "dark": { "particle": "#ffffff", "link": "#cfe3f2" },
+          "light": { "particle": "#8fb3d1", "link": "#c9d8e6" }
+        }
+      },
+      "ambientObjects": ["santa-hat"]
+    }
+  },
+  "particles": {
+    "enabledByDefault": true
+  }
+}

@@ -9,16 +9,35 @@
     <meta name="theme-color" content="#0f1f17" />
     <script>
       (function () {
+        // Mirrors src/hooks/useTheme.ts; defaults are injected from src/data/config.json at build time.
+        var DEFAULT_THEME = "__THEME_DEFAULT__";
+        var FAMILIES = __THEME_FAMILIES__;
+        var COLORS = __THEME_COLORS__;
+        var MODES = ["system", "light", "dark"];
+        function parse(value) {
+          if (!value) return null;
+          if (MODES.indexOf(value) !== -1) return parse(DEFAULT_THEME.slice(0, DEFAULT_THEME.lastIndexOf("-")) + "-" + value);
+          var dash = value.lastIndexOf("-");
+          var family = value.slice(0, dash);
+          var mode = value.slice(dash + 1);
+          if (dash > 0 && FAMILIES.indexOf(family) !== -1 && MODES.indexOf(mode) !== -1) return { family: family, mode: mode };
+          return null;
+        }
+        var root = document.documentElement;
         try {
-          var stored = localStorage.getItem("cosmic-place-theme") || "system";
-          var resolved = stored;
-          if (stored === "system" && window.matchMedia) {
-            resolved = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          var theme = parse(localStorage.getItem("cosmic-place-theme")) || parse(DEFAULT_THEME) || { family: FAMILIES[0], mode: "system" };
+          var resolved = theme.mode;
+          if (resolved === "system") {
+            resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
           }
-          document.documentElement.setAttribute("data-theme", resolved);
-          document.documentElement.style.colorScheme = resolved;
+          root.setAttribute("data-season", theme.family);
+          root.setAttribute("data-theme", resolved);
+          root.style.colorScheme = resolved;
+          var color = COLORS[theme.family] && COLORS[theme.family][resolved];
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (color && meta) meta.setAttribute("content", color);
         } catch (e) {
-          document.documentElement.setAttribute("data-theme", "dark");
+          root.setAttribute("data-theme", "dark");
         }
       })();
     </script>
