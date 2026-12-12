@@ -1,6 +1,7 @@
 /* Cosmic Place — design tokens & base styles.
-   Two themes (light / dark) under one visual identity.
-   `data-theme` is set on <html> before first paint (see index.html). */
+   Theme families (original / christmas) × modes (light / dark).
+   `data-season` (family) and `data-theme` (resolved mode) are set on <html>
+   before first paint (see index.html). */
 
 :root {
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -22,6 +23,70 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
+  /* Original: cosmic night. */
+  --bg: #140f2e;
+  --bg-deep: #0d0a1f;
+  --surface: #1e1545;
+  --surface-raised: #271c55;
+  --surface-sunken: #100b28;
+  --border: #3a2d72;
+  --text: #f2eefc;
+  --text-muted: #c3b8e8;
+  --text-faint: #9a8fc7;
+  --accent: #22d3ee;
+  --accent-strong: #67e8f9;
+  --accent-contrast: #062a33;
+  --accent-2: #a78bfa;
+  --accent-warm: #fbbf24;
+  --link: #67e8f9;
+  --link-hover: #a5f3fc;
+  --focus: #22d3ee;
+  --badge-bg: #2c2160;
+  --badge-text: #d9cdfd;
+  --tag-bg: #241a52;
+  --tag-text: #d6cbf8;
+  --shadow: 0 12px 32px rgba(2, 0, 20, 0.45);
+  --particle: #cfc6ff;
+  --particle-link: #8f83d8;
+  --nav-bg: rgba(20, 15, 46, 0.88);
+  --ambient-shadow: rgba(2, 0, 20, 0.35);
+  --icon-chip: #f2eefc;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  /* Original: warm paper. */
+  --bg: #faf5ea;
+  --bg-deep: #f3ecdc;
+  --surface: #fffdf7;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1e9d6;
+  --border: #e0d3b8;
+  --text: #221c3f;
+  --text-muted: #4f4672;
+  --text-faint: #6f6690;
+  --accent: #0e7490;
+  --accent-strong: #155e75;
+  --accent-contrast: #ffffff;
+  --accent-2: #6d28d9;
+  --accent-warm: #b45309;
+  --link: #0e7490;
+  --link-hover: #155e75;
+  --focus: #6d28d9;
+  --badge-bg: #ede4f9;
+  --badge-text: #4c1d95;
+  --tag-bg: #efe7fb;
+  --tag-text: #3b2d7a;
+  --shadow: 0 12px 28px rgba(59, 45, 122, 0.14);
+  --particle: #6d5bd0;
+  --particle-link: #a89bd8;
+  --nav-bg: rgba(250, 245, 234, 0.9);
+  --ambient-shadow: rgba(2, 0, 20, 0.35);
+}
+
+/* Christmas family: overrides the original tokens while data-season="christmas". */
+html[data-season="christmas"][data-theme="dark"] {
   color-scheme: dark;
   /* Christmas night: pine green, berry red, warm gold. */
   --bg: #0f1f17;
@@ -49,9 +114,11 @@ html[data-theme="dark"] {
   --particle: #ffffff;
   --particle-link: #cfe3f2;
   --nav-bg: rgba(15, 31, 23, 0.88);
+  --ambient-shadow: rgba(0, 10, 5, 0.35);
+  --icon-chip: #f7f2e8;
 }
 
-html[data-theme="light"] {
+html[data-season="christmas"][data-theme="light"] {
   color-scheme: light;
   /* Snowy day: fresh snow, holly green, candy-cane red. */
   --bg: #fbf8f3;
@@ -79,6 +146,7 @@ html[data-theme="light"] {
   --particle: #8fb3d1;
   --particle-link: #c9d8e6;
   --nav-bg: rgba(251, 248, 243, 0.9);
+  --ambient-shadow: rgba(0, 10, 5, 0.35);
 }
 
 *,

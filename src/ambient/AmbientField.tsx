@@ -17,7 +17,12 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
    when motion is reduced. Objects can override this per config. */
 const REST_CORNERS: readonly AmbientPlacement[] = ["bottom-right", "bottom-left", "top-right", "top-left"];
 
-function AmbientField() {
+interface AmbientFieldProps {
+  /** Registry ids allowed right now (e.g. per theme family); omit for all. */
+  visibleIds?: readonly string[];
+}
+
+function AmbientField({ visibleIds }: AmbientFieldProps) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
 
@@ -25,6 +30,7 @@ function AmbientField() {
     () =>
       ambientObjects
         .filter((config) => config.enabled !== false)
+        .filter((config) => !visibleIds || visibleIds.includes(config.id))
         .filter((config) => !(config.desktopOnly ?? true) || isDesktop)
         .map((config, index) => ({
           config: {
@@ -36,7 +42,7 @@ function AmbientField() {
           } satisfies AmbientObjectConfig,
           reducedMotion,
         })),
-    [isDesktop, reducedMotion],
+    [isDesktop, reducedMotion, visibleIds],
   );
 
   if (objects.length === 0) {

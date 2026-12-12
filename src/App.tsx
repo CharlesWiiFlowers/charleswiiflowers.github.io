@@ -9,6 +9,7 @@ import NavBar from "./components/NavBar.tsx";
 import Footer from "./components/Footer.tsx";
 import AmbientField from "./ambient/AmbientField.tsx";
 import { useTheme } from "./hooks/useTheme.ts";
+import { siteConfig } from "./data/siteConfig.ts";
 import data from "./assets/data.json";
 import "./App.css";
 
@@ -28,9 +29,11 @@ function initialParticlesEnabled(): boolean {
   }
   if (typeof window !== "undefined" && window.matchMedia) {
     // Respect reduced-motion by default; the user can still opt back in.
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
   }
-  return true;
+  return siteConfig.particles.enabledByDefault;
 }
 
 function useParticles() {
@@ -80,20 +83,26 @@ function NowSection({ items }: { items: string[] }) {
 }
 
 export default function App() {
-  const { preference, resolved, setPreference } = useTheme();
+  const { preference, family, resolved, setPreference } = useTheme();
   const { enabled: particlesEnabled, toggle: toggleParticles } = useParticles();
 
-  const particleColor = resolved === "light" ? "#8fb3d1" : "#ffffff";
-  const linkColor = resolved === "light" ? "#c9d8e6" : "#cfe3f2";
+  const familyConfig = siteConfig.families[family];
+  const { particle: particleColor, link: linkColor } = familyConfig.particles.colors[resolved];
 
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <ParticlesBg particleColor={particleColor} linkColor={linkColor} enabled={particlesEnabled} />
+      <ParticlesBg
+        variant={familyConfig.particles.style}
+        particleColor={particleColor}
+        linkColor={linkColor}
+        enabled={particlesEnabled}
+      />
       <NavBar
         theme={preference}
+        family={family}
         onThemeChange={setPreference}
         particlesEnabled={particlesEnabled}
         onToggleParticles={toggleParticles}
@@ -107,7 +116,7 @@ export default function App() {
         <SocialCard title="Elsewhere" data={portfolio["social-media"]} />
       </main>
       <Footer />
-      <AmbientField />
+      <AmbientField visibleIds={familyConfig.ambientObjects} />
     </div>
   );
 }

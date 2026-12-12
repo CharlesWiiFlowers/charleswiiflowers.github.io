@@ -4,7 +4,8 @@ import type { AmbientObjectConfig } from "./types";
 
 /* The ambient registry: the single place to add another object.
    Each entry declares only what it needs; everything else falls back to
-   sensible defaults (drift movement, desktop-only, bottom-right rest). */
+   sensible defaults (drift movement, desktop-only, bottom-right rest).
+   Which objects show for each theme family is set in `src/data/config.json`. */
 export const ambientObjects: AmbientObjectConfig[] = [
   {
     id: "santa-hat",
@@ -18,8 +19,6 @@ export const ambientObjects: AmbientObjectConfig[] = [
   {
     id: "taco",
     component: TacoObject,
-    // Temporarily hidden for the holidays; flip back on after the season.
-    enabled: false,
     width: 64,
     height: 48,
     accents: ["shadow", "lift"],

@@ -54,7 +54,7 @@
 
 /* Decorative accent: a soft shadow + gentle bob, opt-in per object. */
 .ambient-object--shadow .ambient-object__trigger {
-  filter: drop-shadow(0 3px 6px rgba(0, 10, 5, 0.35));
+  filter: drop-shadow(0 3px 6px var(--ambient-shadow));
 }
 
 .ambient-object--lift .ambient-object__trigger {
