@@ -1,13 +1,17 @@
-/* Snowfall layer: covers the whole screen, above content and the navbar,
-   but never intercepts clicks. */
 .particles-bg {
     position: fixed;
     inset: 0;
+    z-index: -1;
+}
+
+/* Snowfall covers the whole screen, above content and the navbar,
+   but never intercepts clicks. */
+.particles-bg--snow {
     z-index: 1100;
     pointer-events: none;
 }
 
-.particles-bg canvas {
+.particles-bg--snow canvas {
     pointer-events: none !important;
 }
 
