@@ -5,7 +5,8 @@ import siteConfig from './src/data/config.json'
 // Injects the theme defaults from src/data/config.json into the pre-paint
 // script in index.html, so the first frame already uses the right theme.
 function themeDefaults(): Plugin {
-  const families = siteConfig.theme.families.filter((id) => id in siteConfig.families)
+  const listed = siteConfig.theme.families.filter((id) => id in siteConfig.families)
+  const families = listed.length > 0 ? listed : Object.keys(siteConfig.families)
   const colors = Object.fromEntries(
     families.map((id) => [id, siteConfig.families[id as keyof typeof siteConfig.families].themeColor]),
   )

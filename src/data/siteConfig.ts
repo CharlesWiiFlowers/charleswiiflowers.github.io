@@ -39,4 +39,8 @@ export const siteConfig = rawConfig as SiteConfig;
 
 export const THEME_MODES: readonly ThemeMode[] = ["dark", "light", "system"];
 
-export const themeFamilies: string[] = siteConfig.theme.families.filter((id) => id in siteConfig.families);
+const listedFamilies = siteConfig.theme.families.filter((id) => id in siteConfig.families);
+
+// Falls back to every defined family so a misconfigured list never leaves the site without a theme.
+export const themeFamilies: string[] =
+  listedFamilies.length > 0 ? listedFamilies : Object.keys(siteConfig.families);
