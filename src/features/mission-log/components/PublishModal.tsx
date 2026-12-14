@@ -16,7 +16,11 @@ interface PublishModalProps {
   entry: MissionLogEntry;
   existingPublished: PublishedMissionLogEntry[];
   classifications: string[];
-  onSaveDraft: (draft: MissionLogPublicDraft, exported: boolean) => Promise<void>;
+  onSaveDraft: (
+    draft: MissionLogPublicDraft,
+    exported: boolean,
+    publishedEntry?: PublishedMissionLogEntry,
+  ) => Promise<void>;
   onClose: () => void;
 }
 
@@ -62,7 +66,7 @@ export default function PublishModal({
       const artifact = buildPublishedArtifact(existingPublished, publishedEntry);
       const json = JSON.stringify(artifact, null, 2);
       downloadTextFile("published-mission-log.json", json, "application/json");
-      await onSaveDraft(draft, true);
+      await onSaveDraft(draft, true, publishedEntry);
       setStatusMessage(
         "Downloaded published-mission-log.json. Replace src/data/published-mission-log.json, commit, and push to main to publish.",
       );
@@ -78,6 +82,7 @@ export default function PublishModal({
       const publishedEntry = buildPublishedEntry(entry, draft);
       const artifact = buildPublishedArtifact(existingPublished, publishedEntry);
       await navigator.clipboard.writeText(JSON.stringify(artifact, null, 2));
+      await onSaveDraft(draft, true, publishedEntry);
       setStatusMessage("Copied publication JSON to clipboard.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Clipboard copy failed.");

@@ -34,6 +34,7 @@ import {
   type MissionLogEntry,
   type MissionLogPublicDraft,
   type PublishedMissionLogArtifact,
+  type PublishedMissionLogEntry,
 } from "./types";
 import "./MissionLog.css";
 
@@ -97,6 +98,9 @@ export default function MissionLogPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const [publishEntry, setPublishEntry] = useState<MissionLogEntry | null>(null);
+  const [exportFeedBase, setExportFeedBase] = useState<PublishedMissionLogEntry[]>(
+    () => publishedEntries,
+  );
   const [kbDraftEntry, setKbDraftEntry] = useState<MissionLogEntry | null>(null);
 
   const refreshLocal = useCallback(async () => {
@@ -303,7 +307,11 @@ export default function MissionLogPage() {
     setConfirmDeleteId(null);
   };
 
-  const handleSavePublicDraft = async (draft: MissionLogPublicDraft, exported: boolean) => {
+  const handleSavePublicDraft = async (
+    draft: MissionLogPublicDraft,
+    exported: boolean,
+    publishedRecord?: PublishedMissionLogEntry,
+  ) => {
     if (!publishEntry) return;
     const updated = await updateEntry(publishEntry.id, {
       publicDraft: draft,
@@ -311,6 +319,18 @@ export default function MissionLogPage() {
     });
     setEntries((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
     setPublishEntry(updated);
+    if (exported && publishedRecord) {
+      setExportFeedBase((prev) => {
+        const byId = new Map<string, PublishedMissionLogEntry>();
+        for (const item of prev) {
+          byId.set(item.id, item);
+        }
+        byId.set(publishedRecord.id, publishedRecord);
+        return Array.from(byId.values()).sort((a, b) =>
+          b.publishedAt.localeCompare(a.publishedAt),
+        );
+      });
+    }
   };
 
   return (
@@ -923,7 +943,7 @@ export default function MissionLogPage() {
       {publishEntry && (
         <PublishModal
           entry={publishEntry}
-          existingPublished={publishedEntries}
+          existingPublished={exportFeedBase}
           classifications={allClassifications}
           onSaveDraft={handleSavePublicDraft}
           onClose={() => setPublishEntry(null)}
