@@ -70,6 +70,25 @@ Body
     expect(escaped.data.title).toBe('Notes on "C:\\data"');
     expect(escaped.data.description).toBe('Quote: "ok"');
     expect(escaped.data.tags).toEqual(["path\\a", 'say "hi"']);
+
+    const nestedDraft = parseFrontmatter(`---
+title: "Published With Nested Metadata"
+metadata:
+  draft: true
+draft: false
+---
+Body
+`);
+    expect(nestedDraft.data.draft).toBe(false);
+
+    const nestedOnly = parseFrontmatter(`---
+title: "Published With Nested Draft Only"
+metadata:
+  draft: true
+---
+Body
+`);
+    expect(nestedOnly.data.draft).toBeUndefined();
   });
 
   it("renders Markdown with syntax-highlighted code blocks and strips unsafe scripts", () => {

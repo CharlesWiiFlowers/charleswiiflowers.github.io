@@ -66,6 +66,10 @@ export function parseFrontmatter(raw: string): ParsedFrontmatter {
       continue;
     }
 
+    if (/^\s/.test(line)) {
+      continue;
+    }
+
     currentListKey = null;
     const colonIndex = line.indexOf(":");
     if (colonIndex === -1) {
