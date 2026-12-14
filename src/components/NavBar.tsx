@@ -1,6 +1,8 @@
+import { Link, NavLink, useLocation } from "react-router-dom";
 import "./NavBar.css";
 import type { ThemePreference } from "../hooks/useTheme";
 import { siteConfig, themeFamilies, THEME_MODES, type ThemeMode } from "../data/siteConfig";
+import { assetUrl } from "../utils/assets";
 
 interface NavBarProps {
   theme: ThemePreference;
@@ -24,28 +26,58 @@ function themeLabel(value: string): string {
 }
 
 function NavBar({ theme, family, onThemeChange, particlesEnabled, onToggleParticles }: NavBarProps) {
+  const location = useLocation();
+  const isHome = location.pathname === "/" || location.pathname === "";
   const particles = siteConfig.families[family]?.particles;
   const particlesLabel = particles?.label ?? "Particles";
+
   return (
     <header className="navbar-wrap">
       <nav className="navbar" aria-label="Primary">
         <div className="navbar-left">
-          <img src="./extra/unu.webp" className="navbar-mini-icon" alt="" />
-          <a className="navbar-brand" href="#top">
+          <img src={assetUrl("extra/unu.webp")} className="navbar-mini-icon" alt="" />
+          <Link className="navbar-brand" to="/">
             Cosmic Place
-          </a>
+          </Link>
           <ul className="navbar-links">
+            {isHome ? (
+              <>
+                <li>
+                  <a href="#projects">Projects</a>
+                </li>
+                <li>
+                  <a href="#about">About</a>
+                </li>
+                <li>
+                  <a href="#toolkit">Toolkit</a>
+                </li>
+                <li>
+                  <a href="#contact">Contact</a>
+                </li>
+              </>
+            ) : (
+              <li>
+                <NavLink to="/" end className={({ isActive }) => (isActive ? "nav-active" : "")}>
+                  Home
+                </NavLink>
+              </li>
+            )}
+            <li className="navbar-divider" aria-hidden="true" />
             <li>
-              <a href="#projects">Projects</a>
+              <NavLink
+                to="/knowledge-base"
+                className={({ isActive }) => (isActive ? "nav-active" : "")}
+              >
+                Knowledge Base
+              </NavLink>
             </li>
             <li>
-              <a href="#about">About</a>
-            </li>
-            <li>
-              <a href="#toolkit">Toolkit</a>
-            </li>
-            <li>
-              <a href="#contact">Contact</a>
+              <NavLink
+                to="/mission-log"
+                className={({ isActive }) => (isActive ? "nav-active" : "")}
+              >
+                Mission Log
+              </NavLink>
             </li>
           </ul>
         </div>

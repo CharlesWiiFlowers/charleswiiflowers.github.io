@@ -64,6 +64,20 @@
   text-underline-offset: 4px;
 }
 
+.navbar-links a.nav-active {
+  color: var(--accent-strong);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+
+.navbar-divider {
+  width: 1px;
+  height: 1rem;
+  background: var(--border);
+}
+
 .navbar-right {
   display: flex;
   align-items: center;
