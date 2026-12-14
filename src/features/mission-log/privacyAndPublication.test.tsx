@@ -125,4 +125,35 @@ describe("Privacy, Selective Publication, and Knowledge Base Draft isolation", (
       screen.getByText(/Why capture-first field notes work better than polished wikis/i),
     ).toBeInTheDocument();
   });
+
+  it("resets publication approval when draft fields are modified after checking approval", async () => {
+    const user = userEvent.setup();
+    await createEntry({
+      originalText: "Initial draft content for approval test.",
+      title: "Approval Test Note",
+      classification: "Idea",
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/mission-log?view=local"]}>
+        <MissionLogPage />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole("heading", { name: "Approval Test Note" });
+    await user.click(screen.getByRole("button", { name: /prepare for publication/i }));
+
+    const checkbox = screen.getByRole("checkbox", { name: /explicitly approve/i });
+    const exportBtn = screen.getByRole("button", { name: /export published-mission-log\.json/i });
+    expect(exportBtn).toBeDisabled();
+
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expect(exportBtn).toBeEnabled();
+
+    const bodyInput = screen.getByLabelText(/public content/i);
+    await user.type(bodyInput, " edited after approval");
+    expect(checkbox).not.toBeChecked();
+    expect(exportBtn).toBeDisabled();
+  });
 });

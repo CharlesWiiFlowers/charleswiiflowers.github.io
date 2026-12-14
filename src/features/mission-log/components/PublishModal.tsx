@@ -113,7 +113,10 @@ export default function PublishModal({
               type="text"
               className="ml-input"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setApproved(false);
+              }}
             />
           </div>
 
@@ -124,7 +127,10 @@ export default function PublishModal({
                 id="pub-class"
                 className="ml-select"
                 value={classification}
-                onChange={(e) => setClassification(e.target.value)}
+                onChange={(e) => {
+                  setClassification(e.target.value);
+                  setApproved(false);
+                }}
               >
                 {classifications.map((c) => (
                   <option key={c} value={c}>
@@ -140,7 +146,10 @@ export default function PublishModal({
                 type="text"
                 className="ml-input"
                 value={tagsRaw}
-                onChange={(e) => setTagsRaw(e.target.value)}
+                onChange={(e) => {
+                  setTagsRaw(e.target.value);
+                  setApproved(false);
+                }}
               />
             </div>
           </div>
@@ -152,7 +161,10 @@ export default function PublishModal({
               type="text"
               className="ml-input"
               value={summary}
-              onChange={(e) => setSummary(e.target.value)}
+              onChange={(e) => {
+                setSummary(e.target.value);
+                setApproved(false);
+              }}
             />
           </div>
 
@@ -163,7 +175,10 @@ export default function PublishModal({
               className="ml-textarea"
               rows={6}
               value={body}
-              onChange={(e) => setBody(e.target.value)}
+              onChange={(e) => {
+                setBody(e.target.value);
+                setApproved(false);
+              }}
             />
           </div>
 
