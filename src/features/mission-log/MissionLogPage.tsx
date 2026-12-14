@@ -16,6 +16,7 @@ import {
   createEntry,
   deleteEntry,
   getCustomClassifications,
+  getEntry,
   importBackupEntries,
   listEntries,
   mergeAiMetadata,
@@ -254,7 +255,12 @@ export default function MissionLogPage() {
         { entry, availableClassifications: allClassifications },
         aiConfig,
       );
-      const merged = mergeAiMetadata(entry, result);
+      const latest = await getEntry(entry.id);
+      if (!latest) {
+        setAiNotice("Entry was deleted while AI enrichment was running; suggestions were discarded.");
+        return;
+      }
+      const merged = mergeAiMetadata(latest, result);
       await saveEntryDirect(merged);
       setEntries((prev) => prev.map((item) => (item.id === merged.id ? merged : item)));
       setAiNotice(
