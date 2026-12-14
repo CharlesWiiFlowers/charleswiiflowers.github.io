@@ -10,9 +10,15 @@ function isDraftMarkdown(raw: string): boolean {
   const endIndex = normalized.indexOf('\n---', 4)
   if (endIndex === -1) return false
   const headerBlock = normalized.slice(4, endIndex)
-  return headerBlock
-    .split('\n')
-    .some((line) => /^\s*draft\s*:\s*true\s*(?:#.*)?$/.test(line))
+  let draft = false
+  for (const line of headerBlock.split('\n')) {
+    if (/^\s/.test(line)) continue
+    const match = /^draft\s*:\s*(true|false)\s*(?:#.*)?$/i.exec(line)
+    if (match) {
+      draft = match[1].toLowerCase() === 'true'
+    }
+  }
+  return draft
 }
 
 // Strips unpublished Knowledge Base drafts (draft: true) at build/load time so
