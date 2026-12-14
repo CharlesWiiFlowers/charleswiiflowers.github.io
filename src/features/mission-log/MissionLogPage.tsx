@@ -299,6 +299,8 @@ export default function MissionLogPage() {
     setEntries(nextEntries);
     setCustomClassifications(mergedCustom);
     setSelectedId(nextEntries[0]?.id ?? null);
+    setEditing(false);
+    setConfirmDeleteId(null);
   };
 
   const handleSavePublicDraft = async (draft: MissionLogPublicDraft, exported: boolean) => {
