@@ -166,7 +166,7 @@ export function generateKnowledgeBaseDraft(
 
   const date = (options.date ?? new Date().toISOString().slice(0, 10)).slice(0, 10);
   const slug = slugify(title);
-  const body = options.body?.trim() || entry.originalText;
+  const body = options.body !== undefined ? options.body.trim() : entry.originalText;
 
   const frontmatter = [
     "---",

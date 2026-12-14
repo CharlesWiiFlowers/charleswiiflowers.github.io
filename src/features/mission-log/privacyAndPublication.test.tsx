@@ -89,6 +89,10 @@ describe("Privacy, Selective Publication, and Knowledge Base Draft isolation", (
     const persisted = await getEntry(entry.id);
     expect(persisted?.originalText).toBe(entry.originalText);
     expect(persisted?.publicationStatus).toBe("private");
+
+    // Clearing the draft body explicitly must NOT restore the original private text
+    const clearedDraft = generateKnowledgeBaseDraft(entry, { body: "   " });
+    expect(clearedDraft.content).not.toContain("Observed resonance at 42 Hz");
   });
 
   it("persists quick-captured private entries across reload and never shows them in the Published tab", async () => {
