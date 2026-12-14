@@ -1,4 +1,5 @@
 import Card from "./card";
+import { assetUrl } from "../utils/assets";
 import "./ProjectCard.css";
 
 interface ProjectLinks {
@@ -68,10 +69,10 @@ function ProjectCard({ title, subtitle, data }: { title: string; subtitle?: stri
             <li key={project.name} className="project-card">
               {project.image && href ? (
                 <a href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="project-media-link">
-                  <img className="project-image" src={project.image} alt="" loading="lazy" />
+                  <img className="project-image" src={assetUrl(project.image)} alt="" loading="lazy" />
                 </a>
               ) : project.image ? (
-                <img className="project-image" src={project.image} alt="" loading="lazy" />
+                <img className="project-image" src={assetUrl(project.image)} alt="" loading="lazy" />
               ) : null}
               <div className="project-body">
                 <div className="project-meta">

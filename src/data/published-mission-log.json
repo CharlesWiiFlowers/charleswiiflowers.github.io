@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-12T18:00:00.000Z",
+  "entries": [
+    {
+      "id": "pub-2026-12-12-local-capture",
+      "title": "Why capture-first field notes work better than polished wikis",
+      "body": "Whenever I force myself to pick a folder, write an outline, and format headings before recording an engineering idea, half the ideas vanish before they hit disk.\n\nSeparating raw capture (Mission Log) from structured long-form documentation (Knowledge Base) removes that friction: write the observation in ten seconds, revisit it later, and promote only the ideas that earn a full article.",
+      "summary": "Separating quick raw capture from polished documentation keeps ideas from being lost to friction.",
+      "classification": "Reflection",
+      "tags": ["workflow", "local-first", "engineering-notes"],
+      "publishedAt": "2026-12-12T18:00:00.000Z",
+      "originalCreatedAt": "2026-12-11T21:15:00.000Z"
+    },
+    {
+      "id": "pub-2026-12-06-eps-margin",
+      "title": "Checking regulator efficiency before trusting an orbital power budget",
+      "body": "During a static EPS review for a 1U CubeSat configuration, adding realistic buck/boost conversion losses (~88% efficiency) shifted the worst-case eclipse Depth of Discharge by nearly 3 percentage points. Always model conversion losses explicitly from day one.",
+      "summary": "Explicit DC-DC converter efficiency noticeably shifts CubeSat eclipse Depth of Discharge.",
+      "classification": "Observation",
+      "tags": ["cubesat", "power-budget", "systems-engineering"],
+      "publishedAt": "2026-12-06T14:30:00.000Z",
+      "originalCreatedAt": "2026-12-05T19:40:00.000Z"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import Card from "./card";
+import { assetUrl } from "../utils/assets";
 import "./SocialCard.css";
 
 export interface SocialItem {
@@ -27,7 +28,7 @@ function SocialCard({ title, subtitle, data }: { title: string; subtitle?: strin
               title={value.title}
               className="social-link"
             >
-              <img src={value.source} alt="" aria-hidden="true" className="social-icon" loading="lazy" />
+              <img src={assetUrl(value.source)} alt="" aria-hidden="true" className="social-icon" loading="lazy" />
               <span className="social-text">
                 <span className="social-name">{value.name}</span>
                 <span className="social-hint">Open ↗</span>
