@@ -59,6 +59,17 @@ Some technical prose with \`inline code\`.
     expect(article.slug).toBe("sample");
     expect(article.draft).toBe(true);
     expect(estimateReadingTime("word ".repeat(450))).toBe(3);
+
+    const escaped = parseFrontmatter(`---
+title: "Notes on \\"C:\\\\data\\""
+description: "Quote: \\"ok\\""
+tags: ["path\\\\a", "say \\"hi\\""]
+---
+Body
+`);
+    expect(escaped.data.title).toBe('Notes on "C:\\data"');
+    expect(escaped.data.description).toBe('Quote: "ok"');
+    expect(escaped.data.tags).toEqual(["path\\a", 'say "hi"']);
   });
 
   it("renders Markdown with syntax-highlighted code blocks and strips unsafe scripts", () => {
