@@ -134,16 +134,30 @@ function runTransaction<T>(
   return openDatabase().then(
     (db) =>
       new Promise<T>((resolve, reject) => {
+        let settled = false;
+        let result: T;
+        const fail = (err: unknown) => {
+          if (settled) return;
+          settled = true;
+          db.close();
+          reject(err instanceof Error ? err : new Error("IndexedDB operation failed."));
+        };
+
         const tx = db.transaction(storeName, mode);
         const store = tx.objectStore(storeName);
         const req = executor(store);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error ?? new Error("IndexedDB operation failed."));
-        tx.oncomplete = () => db.close();
-        tx.onabort = () => {
-          db.close();
-          reject(tx.error ?? new Error("IndexedDB transaction aborted."));
+        req.onsuccess = () => {
+          result = req.result;
         };
+        req.onerror = () => fail(req.error ?? new Error("IndexedDB operation failed."));
+        tx.oncomplete = () => {
+          if (settled) return;
+          settled = true;
+          db.close();
+          resolve(result);
+        };
+        tx.onerror = () => fail(tx.error ?? new Error("IndexedDB transaction failed."));
+        tx.onabort = () => fail(tx.error ?? new Error("IndexedDB transaction aborted."));
       }),
   );
 }
@@ -262,6 +276,10 @@ export async function replaceAllEntries(entries: MissionLogEntry[]): Promise<voi
       db.close();
       reject(tx.error ?? new Error("Failed to replace entries."));
     };
+    tx.onabort = () => {
+      db.close();
+      reject(tx.error ?? new Error("Replace entries transaction aborted."));
+    };
   });
 }
 
@@ -280,6 +298,10 @@ export async function upsertEntries(entries: MissionLogEntry[]): Promise<void> {
     tx.onerror = () => {
       db.close();
       reject(tx.error ?? new Error("Failed to upsert entries."));
+    };
+    tx.onabort = () => {
+      db.close();
+      reject(tx.error ?? new Error("Upsert entries transaction aborted."));
     };
   });
 }
@@ -324,6 +346,10 @@ export async function clearAllLocalData(): Promise<void> {
     tx.onerror = () => {
       db.close();
       reject(tx.error ?? new Error("Failed to clear Mission Log database."));
+    };
+    tx.onabort = () => {
+      db.close();
+      reject(tx.error ?? new Error("Clear database transaction aborted."));
     };
   });
 }
