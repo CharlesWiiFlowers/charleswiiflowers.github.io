@@ -11,6 +11,7 @@ import {
   createEntry,
   getCustomClassifications,
   getEntry,
+  importBackupEntries,
   listEntries,
   mergeAiMetadata,
   saveCustomClassifications,
@@ -228,5 +229,19 @@ describe("Mission Log IndexedDB persistence & domain rules", () => {
 
     const replaced = applyBackupImport([e1, e2], [e3], "replace");
     expect(replaced).toEqual([e3]);
+
+    // Merging directly in IndexedDB preserves entries created concurrently (e.g. another tab)
+    const concurrentEntry = await createEntry({
+      originalText: "Saved in another tab while backup modal was open",
+      classification: "Observation",
+    });
+    const mergedInDb = await importBackupEntries([modifiedE1, e3], "merge-skip");
+    expect(mergedInDb.some((x) => x.id === concurrentEntry.id)).toBe(true);
+    expect(mergedInDb.some((x) => x.id === e3.id)).toBe(true);
+    expect(mergedInDb.find((x) => x.id === e1.id)?.originalText).toBe("First local note");
+
+    const overwrittenInDb = await importBackupEntries([modifiedE1], "merge-overwrite");
+    expect(overwrittenInDb.some((x) => x.id === concurrentEntry.id)).toBe(true);
+    expect(overwrittenInDb.find((x) => x.id === e1.id)?.originalText).toBe("Modified in backup");
   });
 });

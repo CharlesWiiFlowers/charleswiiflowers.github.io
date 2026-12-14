@@ -306,6 +306,64 @@ export async function upsertEntries(entries: MissionLogEntry[]): Promise<void> {
   });
 }
 
+export async function importBackupEntries(
+  incoming: MissionLogEntry[],
+  mode: "merge-skip" | "merge-overwrite" | "replace",
+): Promise<MissionLogEntry[]> {
+  const db = await openDatabase();
+  return new Promise<MissionLogEntry[]>((resolve, reject) => {
+    let settled = false;
+    let finalEntries: MissionLogEntry[] = [];
+    const fail = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      db.close();
+      reject(err instanceof Error ? err : new Error("Failed to import backup entries."));
+    };
+
+    const tx = db.transaction(ENTRIES_STORE, "readwrite");
+    const store = tx.objectStore(ENTRIES_STORE);
+
+    if (mode === "replace") {
+      store.clear();
+      for (const entry of incoming) {
+        store.put(entry);
+      }
+      finalEntries = [...incoming].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    } else {
+      const getAllReq = store.getAll();
+      getAllReq.onsuccess = () => {
+        const current = getAllReq.result as MissionLogEntry[];
+        const byId = new Map<string, MissionLogEntry>();
+        for (const entry of current) {
+          byId.set(entry.id, entry);
+        }
+        for (const entry of incoming) {
+          if (mode === "merge-skip" && byId.has(entry.id)) {
+            continue;
+          }
+          store.put(entry);
+          byId.set(entry.id, entry);
+        }
+        finalEntries = Array.from(byId.values()).sort((a, b) =>
+          b.createdAt.localeCompare(a.createdAt),
+        );
+      };
+      getAllReq.onerror = () =>
+        fail(getAllReq.error ?? new Error("Failed to read existing entries for merge."));
+    }
+
+    tx.oncomplete = () => {
+      if (settled) return;
+      settled = true;
+      db.close();
+      resolve(finalEntries);
+    };
+    tx.onerror = () => fail(tx.error ?? new Error("Failed to import backup entries."));
+    tx.onabort = () => fail(tx.error ?? new Error("Import backup transaction aborted."));
+  });
+}
+
 export async function getCustomClassifications(): Promise<string[]> {
   const record = await runTransaction<{ key: string; value: string[] } | undefined>(
     META_STORE,

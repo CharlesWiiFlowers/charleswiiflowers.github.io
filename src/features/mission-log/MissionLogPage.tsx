@@ -6,7 +6,7 @@ import {
   loadAiConfig,
   type AiProviderConfig,
 } from "./ai/provider";
-import { applyBackupImport, type BackupImportMode } from "./backup";
+import { type BackupImportMode } from "./backup";
 import AiSettingsPanel from "./components/AiSettingsPanel";
 import BackupPanel from "./components/BackupPanel";
 import KbDraftModal from "./components/KbDraftModal";
@@ -16,11 +16,11 @@ import {
   createEntry,
   deleteEntry,
   getCustomClassifications,
+  importBackupEntries,
   listEntries,
   mergeAiMetadata,
   normalizeTags,
   parseTagString,
-  replaceAllEntries,
   saveCustomClassifications,
   saveEntryDirect,
   updateEntry,
@@ -284,10 +284,10 @@ export default function MissionLogPage() {
   };
 
   const handleImportBackup = async (backup: MissionLogBackup, mode: BackupImportMode) => {
-    const nextEntries = applyBackupImport(entries, backup.entries, mode);
-    await replaceAllEntries(nextEntries);
+    const nextEntries = await importBackupEntries(backup.entries, mode);
+    const currentCustom = await getCustomClassifications();
     const mergedCustom = await saveCustomClassifications([
-      ...customClassifications,
+      ...currentCustom,
       ...backup.customClassifications,
     ]);
     setEntries(nextEntries);
