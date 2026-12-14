@@ -1,8 +1,40 @@
-import { copyFileSync, existsSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import siteConfig from './src/data/config.json'
+
+function isDraftMarkdown(raw: string): boolean {
+  const normalized = raw.replace(/\r\n/g, '\n')
+  if (!normalized.startsWith('---\n')) return false
+  const endIndex = normalized.indexOf('\n---', 4)
+  if (endIndex === -1) return false
+  const headerBlock = normalized.slice(4, endIndex)
+  return headerBlock
+    .split('\n')
+    .some((line) => /^\s*draft\s*:\s*true\s*(?:#.*)?$/.test(line))
+}
+
+// Strips unpublished Knowledge Base drafts (draft: true) at build/load time so
+// their text is never embedded in the deployed JavaScript bundle.
+function excludeDraftKnowledgeBase(): Plugin {
+  return {
+    name: 'exclude-draft-knowledge-base',
+    enforce: 'pre',
+    load(id) {
+      if (!id.endsWith('.md?raw')) return null
+      const filePath = id.slice(0, -'?raw'.length)
+      const normalizedPath = filePath.replace(/\\/g, '/')
+      if (!normalizedPath.includes('/src/content/knowledge-base/')) return null
+      if (!existsSync(filePath)) return null
+      const raw = readFileSync(filePath, 'utf8')
+      if (isDraftMarkdown(raw)) {
+        return 'export default "---\\ndraft: true\\n---\\n";'
+      }
+      return null
+    },
+  }
+}
 
 function normalizeBase(raw?: string): string {
   if (!raw || raw.trim() === '' || raw.trim() === '/') {
@@ -52,7 +84,7 @@ function githubPagesSpaFallback(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: normalizeBase(process.env.VITE_BASE_PATH),
-  plugins: [react(), themeDefaults(), githubPagesSpaFallback()],
+  plugins: [excludeDraftKnowledgeBase(), react(), themeDefaults(), githubPagesSpaFallback()],
   server: {
     host: '0.0.0.0',
     port: 5173,
