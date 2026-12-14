@@ -207,6 +207,29 @@ describe("Mission Log IndexedDB persistence & domain rules", () => {
     });
     expect(invalid.valid).toBe(false);
 
+    // Malformed aiMetadata or publicDraft must be rejected before restore
+    const malformedAi = validateBackupPayload({
+      schemaVersion: 1,
+      entries: [
+        {
+          ...e1,
+          aiMetadata: { suggestedTags: "not-an-array" },
+        },
+      ],
+    });
+    expect(malformedAi.valid).toBe(false);
+
+    const malformedDraft = validateBackupPayload({
+      schemaVersion: 1,
+      entries: [
+        {
+          ...e1,
+          publicDraft: { title: "Ok", body: "Ok", classification: "Idea", tags: "not-an-array" },
+        },
+      ],
+    });
+    expect(malformedDraft.valid).toBe(false);
+
     // Conflict handling
     const modifiedE1 = { ...e1, originalText: "Modified in backup" };
     const e3 = {

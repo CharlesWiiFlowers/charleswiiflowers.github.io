@@ -1,5 +1,10 @@
 import { normalizeTags, validateClassification } from "./db";
-import type { MissionLogBackup, MissionLogEntry } from "./types";
+import type {
+  MissionLogAiMetadata,
+  MissionLogBackup,
+  MissionLogEntry,
+  MissionLogPublicDraft,
+} from "./types";
 
 export type BackupImportMode = "merge-skip" | "merge-overwrite" | "replace";
 
@@ -44,6 +49,103 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function isValidIsoTimestamp(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0 && !Number.isNaN(Date.parse(value));
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function validateAiMetadata(
+  raw: unknown,
+  entryId: string,
+  errors: string[],
+): MissionLogAiMetadata | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!isObject(raw)) {
+    errors.push(`Entry "${entryId}" has a malformed 'aiMetadata' field.`);
+    return undefined;
+  }
+
+  const stringFields = [
+    "generatedTitle",
+    "suggestedClassification",
+    "summary",
+    "provider",
+    "model",
+    "processedAt",
+  ] as const;
+
+  for (const field of stringFields) {
+    if (raw[field] !== undefined && typeof raw[field] !== "string") {
+      errors.push(`Entry "${entryId}" has invalid 'aiMetadata.${field}' (expected string).`);
+      return undefined;
+    }
+  }
+
+  if (raw.suggestedTags !== undefined && !isStringArray(raw.suggestedTags)) {
+    errors.push(`Entry "${entryId}" has invalid 'aiMetadata.suggestedTags' (expected string array).`);
+    return undefined;
+  }
+
+  return {
+    generatedTitle: typeof raw.generatedTitle === "string" ? raw.generatedTitle.trim() || undefined : undefined,
+    suggestedClassification:
+      typeof raw.suggestedClassification === "string"
+        ? raw.suggestedClassification.trim() || undefined
+        : undefined,
+    summary: typeof raw.summary === "string" ? raw.summary.trim() || undefined : undefined,
+    suggestedTags: raw.suggestedTags ? normalizeTags(raw.suggestedTags) : undefined,
+    provider: typeof raw.provider === "string" ? raw.provider.trim() || undefined : undefined,
+    model: typeof raw.model === "string" ? raw.model.trim() || undefined : undefined,
+    processedAt: typeof raw.processedAt === "string" ? raw.processedAt : undefined,
+  };
+}
+
+function validatePublicDraft(
+  raw: unknown,
+  entryId: string,
+  fallbackUpdatedAt: string,
+  errors: string[],
+): MissionLogPublicDraft | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!isObject(raw)) {
+    errors.push(`Entry "${entryId}" has a malformed 'publicDraft' field.`);
+    return undefined;
+  }
+
+  if (typeof raw.title !== "string" || typeof raw.body !== "string") {
+    errors.push(`Entry "${entryId}" has invalid 'publicDraft' title or body (expected strings).`);
+    return undefined;
+  }
+
+  if (typeof raw.classification !== "string" || !validateClassification(raw.classification)) {
+    errors.push(`Entry "${entryId}" has an invalid 'publicDraft.classification'.`);
+    return undefined;
+  }
+
+  if (raw.summary !== undefined && typeof raw.summary !== "string") {
+    errors.push(`Entry "${entryId}" has invalid 'publicDraft.summary' (expected string).`);
+    return undefined;
+  }
+
+  if (!isStringArray(raw.tags)) {
+    errors.push(`Entry "${entryId}" has invalid 'publicDraft.tags' (expected string array).`);
+    return undefined;
+  }
+
+  if (raw.updatedAt !== undefined && !isValidIsoTimestamp(raw.updatedAt)) {
+    errors.push(`Entry "${entryId}" has an invalid 'publicDraft.updatedAt' timestamp.`);
+    return undefined;
+  }
+
+  return {
+    title: raw.title.trim(),
+    body: raw.body.trim(),
+    summary: typeof raw.summary === "string" ? raw.summary.trim() : "",
+    classification: raw.classification.trim(),
+    tags: normalizeTags(raw.tags),
+    updatedAt: isValidIsoTimestamp(raw.updatedAt) ? raw.updatedAt : fallbackUpdatedAt,
+  };
 }
 
 export function validateBackupPayload(raw: unknown): BackupValidationResult {
@@ -117,6 +219,9 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
     const publicationStatus =
       item.publicationStatus === "exported" ? "exported" : "private";
 
+    const aiMetadata = validateAiMetadata(item.aiMetadata, id, errors);
+    const publicDraft = validatePublicDraft(item.publicDraft, id, updatedAt, errors);
+
     validatedEntries.push({
       id,
       originalText,
@@ -127,13 +232,9 @@ export function validateBackupPayload(raw: unknown): BackupValidationResult {
       classification,
       tags,
       summary: typeof item.summary === "string" ? item.summary.trim() : "",
-      aiMetadata: isObject(item.aiMetadata)
-        ? (item.aiMetadata as MissionLogEntry["aiMetadata"])
-        : undefined,
+      aiMetadata,
       publicationStatus,
-      publicDraft: isObject(item.publicDraft)
-        ? (item.publicDraft as unknown as MissionLogEntry["publicDraft"])
-        : undefined,
+      publicDraft,
     });
   });
 
